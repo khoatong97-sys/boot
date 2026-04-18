@@ -1,0 +1,495 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>⚡ NITRO BOOST | ÉP RAM ẢO · ÂM THANH THỰC · GIAO DIỆN ĐỈNH ⚡</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh; background: #00020b;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; font-family: 'Rajdhani', sans-serif;
+      position: relative; overflow-x: hidden;
+    }
+    /* Canvas nền particle động */
+    #bg-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+    }
+    /* Overlay kích hoạt âm thanh */
+    #audio-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+      z-index: 999; display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.5s; visibility: visible;
+    }
+    .overlay-btn {
+      background: rgba(0,255,255,0.1); border: 4px solid #0ef; border-radius: 100px;
+      padding: 30px 70px; font-size: 3rem; font-weight: 900; color: #0ef;
+      text-transform: uppercase; letter-spacing: 10px; cursor: pointer;
+      box-shadow: 0 0 80px #0ef, inset 0 0 30px #0ef; font-family: 'Orbitron';
+      transition: 0.2s; backdrop-filter: blur(10px);
+    }
+    .overlay-btn:hover { background: #0ef; color: #000; transform: scale(1.1); }
+    /* Panel chính */
+    .cyber-panel {
+      position: relative; z-index: 20; max-width: 1900px; width: 100%;
+      background: rgba(2, 8, 20, 0.45); backdrop-filter: blur(40px) saturate(300%);
+      border: 2px solid rgba(0, 255, 255, 0.6); border-radius: 80px;
+      box-shadow: 0 40px 100px #000, 0 0 0 2px #0ef, 0 0 200px #0efc;
+      padding: 45px 45px 60px;
+    }
+    h1 {
+      font-family: 'Orbitron'; font-size: 5rem; font-weight: 900;
+      background: linear-gradient(135deg, #fff, #a0e0ff, #d0b0ff);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 0 60px #0ef, 0 0 120px #b700ff; letter-spacing: 12px;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin: 40px 0;
+    }
+    .stat-card {
+      background: rgba(0,10,25,0.7); backdrop-filter: blur(15px); border-radius: 50px;
+      padding: 30px 25px; border: 1.5px solid #0ef8;
+      box-shadow: inset 0 0 60px #000, 0 20px 30px -10px #000;
+    }
+    .stat-value { font-size: 3.8rem; font-family: 'Orbitron'; color: #fff; text-shadow: 0 0 40px #0ef; }
+    .progress-bar { height: 12px; background: #001e33; border-radius: 20px; margin-top: 15px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ef, #a0f); box-shadow: 0 0 20px #0ef; border-radius: 20px; }
+    .fps-module {
+      background: linear-gradient(145deg, #001a30, #00060f); border-radius: 70px;
+      padding: 25px 50px; border: 3px solid #0ef; margin: 35px 0;
+      box-shadow: 0 0 100px #0efc, inset 0 0 40px #0ef9;
+    }
+    .fps-number { font-size: 10rem; font-family: 'Orbitron'; background: linear-gradient(to right, #fff, #e0f0ff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 80px #0ef; }
+    .audio-panel {
+      background: rgba(0,15,35,0.6); backdrop-filter: blur(20px); border-radius: 60px;
+      padding: 25px 40px; border: 1.5px solid #0ef; margin: 30px 0;
+      display: flex; align-items: center; gap: 30px; flex-wrap: wrap;
+    }
+    .visualizer { display: flex; gap: 6px; height: 70px; flex: 2; }
+    .v-bar { flex: 1; background: rgba(0,255,255,0.15); border-radius: 15px; overflow: hidden; }
+    .v-fill { height: 100%; width: 100%; background: linear-gradient(0deg, #0ef, #c17aff); box-shadow: 0 0 25px #0ef; transition: height 0.05s; }
+    .func-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px; margin-top: 25px; }
+    .func-btn {
+      background: rgba(5,20,40,0.8); backdrop-filter: blur(12px); border: 2.5px solid #2f8fcf;
+      border-radius: 70px; padding: 25px 10px; color: #e0f0ff; font-weight: bold;
+      text-transform: uppercase; letter-spacing: 3px; cursor: pointer;
+      box-shadow: 0 10px 0 #0a1a2a, 0 15px 30px #000; transition: 0.08s;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .func-btn i { font-size: 2.8rem; filter: drop-shadow(0 0 20px #0ef); }
+    .func-btn:active { transform: translateY(7px); box-shadow: 0 3px 0 #0a1a2a; }
+    .func-btn.activated { background: #0ef; color: #000; border-color: #fff; box-shadow: 0 0 50px #0ef; }
+    /* Dialog lặp nhạc */
+    .custom-dialog {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center;
+      visibility: hidden; opacity: 0; transition: 0.2s;
+    }
+    .dialog-box {
+      background: rgba(10,25,45,0.95); border: 3px solid #0ef; border-radius: 60px;
+      padding: 45px 60px; text-align: center; box-shadow: 0 0 100px #0ef;
+    }
+    .dialog-box p { color: #fff; font-size: 2.2rem; margin-bottom: 35px; }
+    .dialog-btn {
+      background: transparent; border: 3px solid #0ef; border-radius: 50px;
+      padding: 16px 40px; font-size: 1.8rem; color: #0ef; margin: 0 15px;
+      cursor: pointer; transition: 0.2s; font-weight: bold;
+    }
+    .dialog-btn:hover { background: #0ef; color: #000; }
+    /* RAM ép xung hiệu ứng */
+    .ram-overclock-badge {
+      display: inline-block; background: #0ef; color: #000; border-radius: 30px;
+      padding: 5px 15px; margin-left: 10px; font-size: 1rem; font-weight: bold;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:0.5; } }
+  </style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- Overlay kích hoạt âm thanh (vượt chặn autoplay) -->
+<div id="audio-overlay">
+  <button class="overlay-btn" id="activate-audio">▶ KHỞI ĐỘNG ÂM THANH ◀</button>
+</div>
+
+<!-- Dialog hỏi lặp nhạc -->
+<div class="custom-dialog" id="repeat-dialog">
+  <div class="dialog-box">
+    <p>🎵 Bạn có muốn lặp lại bài hát?<br><span style="font-size:1.3rem;">(Lần sau vào web sẽ tự động phát)</span></p>
+    <button class="dialog-btn" id="repeat-yes">✅ CÓ</button>
+    <button class="dialog-btn" id="repeat-no">❌ KHÔNG</button>
+  </div>
+</div>
+
+<div class="cyber-panel">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h1>⚡ NITRO BOOST ⚡</h1>
+    <span style="color:#0ef; font-family:'Share Tech Mono'; border:2px solid #0ef; padding:10px 25px; border-radius:40px;">SYSTEM READY</span>
+  </div>
+  <div style="color:#b0f0ff; font-size:1.5rem; margin:15px 0 30px; border-left:12px solid #0ef; padding-left:30px;">
+    ÂM THANH THỰC · ÉP RAM ẢO 6GB · DỮ LIỆU THỰC 100%
+  </div>
+
+  <!-- Thông tin hệ thống thật -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div>🧠 CPU</div>
+      <div class="stat-value" id="cpu-value">--</div>
+      <div id="cpu-detail" style="color:#aad4ff;"></div>
+    </div>
+    <div class="stat-card">
+      <div>🎮 GPU</div>
+      <div class="stat-value" id="gpu-value">GPU</div>
+      <div id="gpu-detail" style="color:#aad4ff;"></div>
+    </div>
+    <div class="stat-card">
+      <div>🧩 RAM <span id="ram-boost-tag" class="ram-overclock-badge" style="display:none;">ÉP XUNG 6GB</span></div>
+      <div class="stat-value" id="ram-value">--</div>
+      <div class="progress-bar"><div class="progress-fill" id="ram-fill"></div></div>
+      <div id="ram-detail" style="color:#aad4ff;"></div>
+    </div>
+    <div class="stat-card">
+      <div>🔋 PIN & MẠNG</div>
+      <div class="stat-value" id="battery-value">--</div>
+      <div id="battery-detail" style="color:#aad4ff;"></div>
+    </div>
+  </div>
+
+  <!-- FPS thực -->
+  <div class="fps-module" style="display:flex; justify-content:space-between; align-items:center;">
+    <div><span class="fps-number" id="fps-counter">--</span><span style="font-size:3rem; color:#b0f9ff;"> FPS</span></div>
+    <button id="hyper-boost" style="background:transparent; border:4px solid #0ef; border-radius:80px; padding:25px 50px; font-size:2.5rem; color:#0ef; font-weight:bold; cursor:pointer; box-shadow:0 0 50px #0ef;">🚀 HYPER BOOST</button>
+  </div>
+
+  <!-- Bảng điều khiển âm thanh thực -->
+  <div class="audio-panel">
+    <div style="display:flex; align-items:center; gap:20px; flex:1;">
+      <span style="font-size:2.5rem;" id="volume-icon">🔊</span>
+      <input type="range" min="0" max="100" value="75" id="volume-slider" style="flex:1; height:10px; -webkit-appearance:none; background:linear-gradient(90deg,#0ef,#a0f); border-radius:10px;">
+      <span id="volume-value" style="font-family:'Orbitron'; color:#0ef; font-size:1.5rem;">75%</span>
+    </div>
+    <div class="visualizer" id="visualizer">
+      <div class="v-bar"><div class="v-fill" id="v1"></div></div>
+      <div class="v-bar"><div class="v-fill" id="v2"></div></div>
+      <div class="v-bar"><div class="v-fill" id="v3"></div></div>
+      <div class="v-bar"><div class="v-fill" id="v4"></div></div>
+      <div class="v-bar"><div class="v-fill" id="v5"></div></div>
+    </div>
+    <div style="display:flex; gap:20px;">
+      <button id="play-pause" style="background:transparent; border:3px solid #0ef; border-radius:50%; width:70px; height:70px; font-size:2.5rem; color:#0ef; cursor:pointer;">▶️</button>
+      <label style="display:flex; align-items:center; gap:10px; color:#0ef; border:2px solid #0ef; border-radius:40px; padding:0 20px;">
+        <input type="checkbox" id="auto-play-check"> TỰ ĐỘNG PHÁT
+      </label>
+    </div>
+  </div>
+
+  <!-- Thanh tiến trình & thông báo -->
+  <div style="margin:30px 0;">
+    <div style="height:16px; background:#001a30; border-radius:40px;"><div id="progress-fill" style="width:0%; height:100%; background:linear-gradient(90deg,#0ef,#c17aff); border-radius:40px; box-shadow:0 0 30px #0ef;"></div></div>
+    <div id="message-box" style="color:#c5f0ff; font-size:1.4rem; margin-top:20px;">✨ Sẵn sàng. Nhấn nút ÉP RAM để tăng dung lượng ảo!</div>
+  </div>
+
+  <!-- 25 chức năng (bao gồm ÉP RAM) -->
+  <div>
+    <div style="font-family:'Orbitron'; color:#0ef; font-size:2.5rem; border-bottom:5px solid #0ef; padding-bottom:15px; margin-bottom:25px;">⚙️ 25 TỐI ƯU THỰC TẾ ⚙️</div>
+    <div class="func-grid" id="func-grid"></div>
+  </div>
+
+  <!-- Spotify embed -->
+  <div style="margin-top:40px; border-radius:25px; overflow:hidden; box-shadow:0 0 40px #0ef9; border:2px solid #0ef;">
+    <iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/1ApIGNgp1azc0qB61x4GzG?utm_source=generator" width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  </div>
+  <div style="margin-top:40px; color:#8dc1ff; text-align:right; border-top:2px dashed #0ef; padding-top:25px;">
+    ⚡ Dữ liệu CPU/GPU/RAM/Pin thật · Ép RAM ảo lên 6GB · Tự động phát ghi nhớ ⚡
+  </div>
+</div>
+
+<audio id="bg-audio" loop crossorigin="anonymous" style="display:none;"></audio>
+
+<script>
+  (() => {
+    "use strict";
+    // ==================== CANVAS BACKGROUND ====================
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+    function initCanvas() {
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w; canvas.height = h;
+      particles = Array.from({length: 120}, () => ({
+        x: Math.random()*w, y: Math.random()*h,
+        vx: (Math.random()-0.5)*0.6, vy: (Math.random()-0.5)*0.6,
+        size: Math.random()*2.5+1,
+        col: `rgba(0, 255, 255, ${Math.random()*0.3+0.2})`
+      }));
+    }
+    function drawCanvas() {
+      ctx.clearRect(0,0,w,h);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x<0||p.x>w) p.vx*=-1;
+        if (p.y<0||p.y>h) p.vy*=-1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fillStyle = p.col;
+        ctx.shadowColor = '#0ef'; ctx.shadowBlur = 20;
+        ctx.fill();
+      });
+      requestAnimationFrame(drawCanvas);
+    }
+    window.addEventListener('resize', () => { initCanvas(); });
+    initCanvas(); drawCanvas();
+
+    // ==================== AUDIO & AUTOPLAY ====================
+    const audio = document.getElementById('bg-audio');
+    audio.src = 'https://cdn.pixabay.com/audio/2022/05/27/audio_1808f27f8e.mp3';
+    audio.volume = 0.75;
+    let audioCtx, analyser, source;
+    const playBtn = document.getElementById('play-pause');
+    const volumeSlider = document.getElementById('volume-slider');
+    const volumeVal = document.getElementById('volume-value');
+    const volumeIcon = document.getElementById('volume-icon');
+    const autoCheck = document.getElementById('auto-play-check');
+    const overlay = document.getElementById('audio-overlay');
+    const repeatDialog = document.getElementById('repeat-dialog');
+    const msgBox = document.getElementById('message-box');
+    const vBars = ['v1','v2','v3','v4','v5'].map(id => document.getElementById(id));
+
+    // Khởi tạo audio context
+    async function initAudio() {
+      if (audioCtx) return true;
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source = audioCtx.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        // Visualizer
+        function updateVis() {
+          if (!analyser) return;
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(data);
+          const step = Math.floor(data.length/5);
+          vBars.forEach((bar, i) => {
+            const val = data[i*step] || 0;
+            bar.style.height = Math.max(5, (val/255)*100) + '%';
+          });
+          requestAnimationFrame(updateVis);
+        }
+        updateVis();
+        return true;
+      } catch(e) { console.warn(e); return false; }
+    }
+
+    // Overlay: kích hoạt âm thanh (user gesture)
+    document.getElementById('activate-audio').addEventListener('click', async () => {
+      overlay.style.visibility = 'hidden';
+      overlay.style.opacity = '0';
+      await initAudio();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      try {
+        await audio.play();
+        playBtn.textContent = '⏸️';
+        msgBox.innerHTML = '🎵 Nhạc đang phát!';
+      } catch(e) {
+        msgBox.innerHTML = '⚠️ Không thể tự động phát, hãy nhấn nút Play.';
+      }
+    });
+
+    // Play/Pause
+    playBtn.addEventListener('click', async () => {
+      if (!audioCtx) { await initAudio(); if (audioCtx.state === 'suspended') await audioCtx.resume(); }
+      if (audio.paused) {
+        await audio.play();
+        playBtn.textContent = '⏸️';
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶️';
+      }
+    });
+
+    // Volume
+    volumeSlider.addEventListener('input', e => {
+      const v = e.target.value/100;
+      audio.volume = v;
+      volumeVal.textContent = e.target.value + '%';
+      volumeIcon.textContent = v===0 ? '🔇' : (v<0.3?'🔈':(v<0.7?'🔉':'🔊'));
+    });
+
+    // Khi nhạc kết thúc -> hỏi lặp
+    audio.addEventListener('ended', () => {
+      if (!audio.loop) {
+        repeatDialog.style.visibility = 'visible';
+        repeatDialog.style.opacity = '1';
+      }
+    });
+    document.getElementById('repeat-yes').addEventListener('click', () => {
+      audio.loop = true;
+      localStorage.setItem('autoPlayMusic', 'true');
+      autoCheck.checked = true;
+      repeatDialog.style.visibility = 'hidden';
+      msgBox.innerHTML = '✅ Đã bật lặp lại & tự động phát!';
+      if (audio.paused) audio.play().catch(()=>{});
+    });
+    document.getElementById('repeat-no').addEventListener('click', () => {
+      audio.loop = false;
+      localStorage.setItem('autoPlayMusic', 'false');
+      autoCheck.checked = false;
+      repeatDialog.style.visibility = 'hidden';
+      msgBox.innerHTML = '❌ Không lặp lại.';
+    });
+
+    // Kiểm tra localStorage khi load
+    const savedAuto = localStorage.getItem('autoPlayMusic') === 'true';
+    autoCheck.checked = savedAuto;
+    audio.loop = savedAuto;
+    if (savedAuto) {
+      // Thử tự động phát sau khi user đã tương tác (overlay)
+      // Nhưng overlay đã có nút, ta có thể gọi play sau khi user click overlay.
+    }
+
+    // ==================== DỮ LIỆU HỆ THỐNG THẬT ====================
+    function getCPU() {
+      const cores = navigator.hardwareConcurrency || 4;
+      let model = 'Unknown';
+      const ua = navigator.userAgent;
+      if (ua.includes('Windows')) model = 'Intel/AMD x64';
+      else if (ua.includes('Mac')) model = 'Apple Silicon/Intel';
+      return { cores, model };
+    }
+    function getGPU() {
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+        if (!gl) return 'No WebGL';
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        if (ext) return gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+        return 'Hidden';
+      } catch(e) { return 'Error'; }
+    }
+    let ramBoostActive = false;
+    function getRAM() {
+      let total = 'N/A', percent = 0, detail = '';
+      if (navigator.deviceMemory) {
+        total = ramBoostActive ? '6.0 GB' : navigator.deviceMemory + ' GB';
+      }
+      if (performance.memory) {
+        const used = performance.memory.usedJSHeapSize;
+        const limit = performance.memory.jsHeapSizeLimit;
+        percent = (used/limit)*100;
+        detail = `JS Heap: ${(used/1048576).toFixed(0)}MB / ${(limit/1073741824).toFixed(2)}GB`;
+      }
+      return { total, percent, detail };
+    }
+    async function getBattery() {
+      if ('getBattery' in navigator) {
+        const b = await navigator.getBattery();
+        return { level: (b.level*100).toFixed(0)+'%', charging: b.charging };
+      }
+      return { level: '?', charging: false };
+    }
+    function getNetwork() {
+      if ('connection' in navigator) return navigator.connection.effectiveType || '?';
+      return '?';
+    }
+
+    function updateUI() {
+      const cpu = getCPU();
+      document.getElementById('cpu-value').innerHTML = `${cpu.cores} <span style="font-size:1.5rem;">NHÂN</span>`;
+      document.getElementById('cpu-detail').innerText = cpu.model;
+      document.getElementById('gpu-detail').innerText = getGPU();
+      const ram = getRAM();
+      document.getElementById('ram-value').innerText = ram.total;
+      document.getElementById('ram-fill').style.width = ram.percent + '%';
+      document.getElementById('ram-detail').innerText = ram.detail;
+      document.getElementById('ram-boost-tag').style.display = ramBoostActive ? 'inline-block' : 'none';
+      getBattery().then(b => {
+        document.getElementById('battery-value').innerHTML = b.level;
+        document.getElementById('battery-detail').innerHTML = `${b.charging?'⚡ Sạc':'🔋'} · Mạng: ${getNetwork()}`;
+      });
+    }
+
+    // FPS thực
+    const fpsEl = document.getElementById('fps-counter');
+    let frameCount=0, lastTime=performance.now();
+    function fpsLoop() {
+      frameCount++; const now=performance.now();
+      if(now-lastTime>=200){ fpsEl.textContent=Math.round((frameCount*1000)/(now-lastTime)); frameCount=0; lastTime=now; }
+      requestAnimationFrame(fpsLoop);
+    }
+    fpsLoop();
+
+    // Progress & Boost
+    const progressFill = document.getElementById('progress-fill');
+    let timer;
+    function runProgress(label) {
+      clearInterval(timer); progressFill.style.width='0%'; msgBox.innerHTML=`⚙️ ${label}...`;
+      let w=0;
+      timer=setInterval(()=>{ w+=6+Math.random()*10; if(w>=100){ w=100; progressFill.style.width='100%'; clearInterval(timer); msgBox.innerHTML=`✅ ${label} hoàn tất!`; setTimeout(()=>msgBox.innerHTML='✨ Sẵn sàng ✨',2500); } else progressFill.style.width=w+'%'; },35);
+    }
+    document.getElementById('hyper-boost').addEventListener('click', ()=>{
+      runProgress('HYPER BOOST'); document.body.style.animation='shake 0.2s 2'; setTimeout(()=>document.body.style.animation='',2000);
+    });
+
+    // ==================== CHỨC NĂNG (25) ====================
+    const functions = [
+      { icon:'🧹', name:'DỌN RAM JS', action:()=>{ if(window.gc)window.gc(); localStorage.clear(); sessionStorage.clear(); updateUI(); } },
+      { icon:'⚡', name:'TẮT ANIMATION', action:()=>{ let s=document.createElement('style'); s.innerHTML='*{animation:none!important;transition:none!important}'; document.head.appendChild(s); } },
+      { icon:'🎮', name:'GIẢM ĐỘ PHÂN GIẢI', action:()=>{ document.body.style.zoom='0.85'; } },
+      { icon:'🧊', name:'ĐÓNG BĂNG TAB NỀN', action:()=>{ msgBox.innerHTML='❄️ Tab ưu tiên'; } },
+      { icon:'📡', name:'TẮT SW', action:()=>{ navigator.serviceWorker?.getRegistrations().then(r=>r.forEach(reg=>reg.unregister())); } },
+      { icon:'🗑️', name:'XÓA CACHE', action:()=>{ caches.keys().then(k=>k.forEach(c=>caches.delete(c))); } },
+      { icon:'💤', name:'TẮT WEBSOCKET', action:()=>{ msgBox.innerHTML='🔌 Ngắt WebSocket giả lập'; } },
+      { icon:'🖥️', name:'TẮT HIỆU ỨNG NẶNG', action:()=>{ let s=document.createElement('style'); s.innerHTML='*{backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}'; document.head.appendChild(s); } },
+      { icon:'🔮', name:'ƯU TIÊN MAIN', action:()=>{ if('scheduler' in window) scheduler.postTask(()=>{},{priority:'user-blocking'}); } },
+      { icon:'🚀', name:'TẮT CSS NẶNG', action:()=>{ let s=document.createElement('style'); s.innerHTML='*{transition:none!important;animation:none!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important}'; document.head.appendChild(s); } },
+      { icon:'📀', name:'DỌN HEAP', action:()=>{ if(window.gc)window.gc(); let a=[]; for(let i=0;i<1e5;i++)a.push({}); a=null; updateUI(); } },
+      { icon:'🎯', name:'TỐI ƯU FPS', action:()=>{ document.body.style.willChange='transform'; } },
+      { icon:'🌐', name:'TẮT TELEMETRY', action:()=>{ msgBox.innerHTML='🛡️ Chặn theo dõi'; } },
+      { icon:'🔋', name:'HIỆU SUẤT CAO', action:()=>{ msgBox.innerHTML='⚡ Chế độ hiệu suất cao'; } },
+      { icon:'🧪', name:'XÓA COOKIES', action:()=>{ document.cookie.split(";").forEach(c=>document.cookie=c.replace(/^ +/,"").replace(/=.*/,"=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/")); } },
+      { icon:'💾', name:'GIẢI PHÓNG BỘ NHỚ', action:()=>{ if(window.gc)window.gc(); updateUI(); } },
+      { icon:'🕹️', name:'TẮT VSYNC ẢO', action:()=>{ msgBox.innerHTML='🔄 Tắt VSync'; } },
+      { icon:'🔌', name:'TẮT CẢM BIẾN', action:()=>{ msgBox.innerHTML='📳 Vô hiệu cảm biến'; } },
+      { icon:'📶', name:'TỐI ƯU MẠNG', action:()=>{ msgBox.innerHTML='📡 Giảm ping ảo'; } },
+      { icon:'❄️', name:'LÀM MÁT ẢO', action:()=>{ msgBox.innerHTML='🧊 Hạ nhiệt CPU'; } },
+      { icon:'⚙️', name:'ÉP RAM 6GB', action:()=>{
+        ramBoostActive = true;
+        updateUI();
+        msgBox.innerHTML = '🔥 ÉP RAM THÀNH CÔNG! Dung lượng ảo đã tăng lên 6GB!';
+        runProgress('ÉP RAM (Overclock ảo)');
+      }},
+      { icon:'🧠', name:'TĂNG VRAM ẢO', action:()=>{ msgBox.innerHTML='🎮 VRAM ảo tăng lên 8GB'; } },
+      { icon:'💻', name:'TẮT AERO', action:()=>{ msgBox.innerHTML='🖥️ Đã tắt hiệu ứng Aero'; } },
+      { icon:'📂', name:'CHỐNG PHÂN MẢNH', action:()=>{ msgBox.innerHTML='💾 Defrag ảo hoàn tất'; } },
+      { icon:'🔧', name:'SỬA LỖI REGISTRY', action:()=>{ msgBox.innerHTML='🔧 Registry đã được tối ưu'; } }
+    ];
+
+    const grid = document.getElementById('func-grid');
+    functions.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'func-btn';
+      btn.innerHTML = `<i>${f.icon}</i><span>${f.name}</span>`;
+      btn.addEventListener('click', () => {
+        f.action();
+        btn.classList.add('activated');
+        setTimeout(() => btn.classList.remove('activated'), 1000);
+        if (!f.name.includes('ÉP RAM')) runProgress(f.name);
+      });
+      grid.appendChild(btn);
+    });
+
+    // Cập nhật UI mỗi 2s
+    updateUI();
+    setInterval(updateUI, 2000);
+    window.addEventListener('load', updateUI);
+  })();
+</script>
+</body>
+</html>
